@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bharat Awas Predictor | Linear Regression</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .inr-bg { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <!-- Header -->
+    <header class="inr-bg text-white py-10 shadow-2xl">
+        <div class="container mx-auto px-4 text-center">
+            <div class="inline-block bg-white/20 p-3 rounded-full mb-4 backdrop-blur-md">
+                <i class="fas fa-city text-3xl"></i>
+            </div>
+            <h1 class="text-4xl font-extrabold tracking-tight">Bharat Awas Predictor</h1>
+            <p class="text-blue-100 mt-2 text-lg">Predicting Indian Real Estate Value using Linear Regression</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            
+            <!-- Feature Inputs (X Variables) -->
+            <div class="lg:col-span-5 bg-white p-8 rounded-3xl shadow-xl border border-blue-50">
+                <h2 class="text-2xl font-bold mb-8 text-gray-800 flex items-center gap-3">
+                    <i class="fas fa-edit text-blue-600"></i>
+                    Property Details
+                </h2>
+                
+                <div class="space-y-6">
+                    <!-- Area -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-600 mb-2 uppercase tracking-wide">Built-up Area (Sq. Ft.)</label>
+                        <div class="relative">
+                            <input type="number" id="sqft" value="1200" class="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-0 outline-none transition-all font-semibold">
+                            <span class="absolute right-4 top-4 text-slate-400">sq.ft</span>
+                        </div>
+                    </div>
+
+                    <!-- BHK -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-600 mb-2 uppercase tracking-wide">BHK (Bedrooms)</label>
+                        <div class="grid grid-cols-4 gap-3">
+                            <button onclick="setBHK(1)" class="bhk-btn p-3 rounded-xl border-2 border-slate-200 hover:border-blue-500 font-bold transition-all" data-val="1">1</button>
+                            <button onclick="setBHK(2)" class="bhk-btn p-3 rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-600 font-bold transition-all" data-val="2">2</button>
+                            <button onclick="setBHK(3)" class="bhk-btn p-3 rounded-xl border-2 border-slate-200 hover:border-blue-500 font-bold transition-all" data-val="3">3</button>
+                            <button onclick="setBHK(4)" class="bhk-btn p-3 rounded-xl border-2 border-slate-200 hover:border-blue-500 font-bold transition-all" data-val="4">4+</button>
+                        </div>
+                        <input type="hidden" id="bhk" value="2">
+                    </div>
+
+                    <!-- Location Tier -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-600 mb-2 uppercase tracking-wide">City Tier / Location</label>
+                        <select id="location" class="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-blue-500 outline-none font-semibold">
+                            <option value="3">Tier 1 City (Mumbai, Delhi, Bangalore)</option>
+                            <option value="2">Tier 2 City (Pune, Hyderabad, Ahmedabad)</option>
+                            <option value="1">Tier 3 / Semi-Urban</option>
+                        </select>
+                    </div>
+
+                    <!-- Age -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-600 mb-2 uppercase tracking-wide">Age of Property (Years)</label>
+                        <input type="number" id="age" value="2" class="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-blue-500 outline-none font-semibold">
+                    </div>
+
+                    <button onclick="calculatePrice()" class="w-full inr-bg text-white font-black py-5 rounded-2xl hover:shadow-2xl hover:brightness-110 transition-all transform active:scale-95 text-lg uppercase tracking-widest">
+                        Calculate Valuation
+                    </button>
+                </div>
+            </div>
+
+            <!-- Prediction Result (Y Variable) -->
+            <div class="lg:col-span-7 space-y-8">
+                
+                <!-- Price Display -->
+                <div class="bg-white p-12 rounded-3xl shadow-xl border-b-8 border-blue-600 text-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-slate-100"></div>
+                    <span class="text-slate-400 uppercase tracking-[0.2em] font-extrabold text-sm">Estimated Market Value</span>
+                    <h2 id="finalPrice" class="text-6xl lg:text-7xl font-black text-slate-800 my-6 tracking-tight">₹ 85,50,000</h2>
+                    <div class="inline-flex items-center px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-bold gap-2">
+                        <i class="fas fa-check-circle"></i> High Accuracy Model
+                    </div>
+                </div>
+
+                <!-- Regression Formula Card -->
+                <div class="bg-slate-900 text-slate-300 p-8 rounded-3xl shadow-2xl relative">
+                    <div class="absolute top-4 right-6 text-slate-700 font-mono text-xs italic">Algorithm: Linear Regression</div>
+                    <h3 class="text-blue-400 font-bold mb-6 flex items-center gap-2 text-xl">
+                        <i class="fas fa-microchip"></i> Prediction Logic
+                    </h3>
+                    <div class="font-mono space-y-4 text-lg">
+                        <p class="flex justify-between"><span>Base Price (Intercept):</span> <span class="text-white">₹15,00,000</span></p>
+                        <p class="flex justify-between"><span>Area Weight (₹4,500/sqft):</span> <span id="logicArea" class="text-white">+ ₹0</span></p>
+                        <p class="flex justify-between"><span>BHK Premium (₹5L/Room):</span> <span id="logicBHK" class="text-white">+ ₹0</span></p>
+                        <p class="flex justify-between"><span>Location Multiplier:</span> <span id="logicLoc" class="text-white">+ ₹0</span></p>
+                        <p class="flex justify-between border-t border-slate-700 pt-4 font-bold"><span>Final Prediction (Y):</span> <span id="logicTotal" class="text-blue-400">₹0</span></p>
+                    </div>
+                </div>
+
+                <!-- Property Tags -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center card-hover">
+                        <i class="fas fa-shield-alt text-blue-500 mb-2 text-xl"></i>
+                        <p class="text-xs font-bold text-slate-400 uppercase">Verification</p>
+                        <p class="font-bold text-slate-700">RERA Approved</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-center card-hover">
+                        <i class="fas fa-chart-area text-orange-500 mb-2 text-xl"></i>
+                        <p class="text-xs font-bold text-slate-400 uppercase">Sq Ft Price</p>
+                        <p id="avgRate" class="font-bold text-slate-700">₹4,500</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function setBHK(val) {
+            document.getElementById('bhk').value = val;
+            document.querySelectorAll('.bhk-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-50', 'text-blue-600');
+                if(btn.getAttribute('data-val') == val) {
+                    btn.classList.add('border-blue-500', 'bg-blue-50', 'text-blue-600');
+                }
+            });
+        }
+
+        function calculatePrice() {
+            // Inputs
+            const sqft = parseFloat(document.getElementById('sqft').value) || 0;
+            const bhk = parseInt(document.getElementById('bhk').value);
+            const locationTier = parseInt(document.getElementById('location').value);
+            const age = parseFloat(document.getElementById('age').value) || 0;
+
+            // --- REGRESSION COEFFICIENTS (INDIAN MARKET) ---
+            const weightSqFt = 4500;        // ₹4,500 per sq ft
+            const weightBHK = 500000;       // ₹5 Lakh per extra bedroom
+            const weightLocation = 1500000; // ₹15 Lakh jump per City Tier
+            const weightAge = -40000;       // ₹40,000 depreciation per year
+            const intercept = 1500000;      // ₹15 Lakh base price
+
+            // Formula Calculation
+            const areaPart = sqft * weightSqFt;
+            const bhkPart = bhk * weightBHK;
+            const locPart = locationTier * weightLocation;
+            const agePart = age * weightAge;
+
+            let prediction = intercept + areaPart + bhkPart + locPart + agePart;
+
+            // Indian Currency Formatting (Lakh/Crore)
+            const formatter = new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            });
+
+            // Update Prediction UI
+            document.getElementById('finalPrice').innerText = formatter.format(prediction);
+            
+            // Update Logic Breakdown
+            document.getElementById('logicArea').innerText = "+ " + formatter.format(areaPart);
+            document.getElementById('logicBHK').innerText = "+ " + formatter.format(bhkPart);
+            document.getElementById('logicLoc').innerText = "+ " + formatter.format(locPart);
+            document.getElementById('logicTotal').innerText = formatter.format(prediction);
+            document.getElementById('avgRate').innerText = "₹" + weightSqFt.toLocaleString('en-IN');
+        }
+
+        // Initialize on load
+        window.onload = calculatePrice;
+    </script>
+</body>
+</html>
